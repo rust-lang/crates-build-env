@@ -5,6 +5,7 @@ export LC_ALL=C
 
 PACKAGES_FILES=(
     linux/packages.txt
+    linux/packages-x86_64.txt
     linux-micro/packages.txt
 )
 
