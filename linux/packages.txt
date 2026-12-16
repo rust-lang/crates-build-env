@@ -27,7 +27,6 @@ docker.io
 doctest-dev
 dselect
 emacsen-common
-gcc-multilib
 gfortran
 git
 gnupg
@@ -40,7 +39,6 @@ gstreamer1.0-plugins-good
 gstreamer1.0-pulseaudio
 gstreamer1.0-x
 krb5-multidev
-lib32stdc++6
 libaa1
 libaacs0
 libacl1
@@ -146,7 +144,6 @@ libc-bin
 libc-dev-bin
 libc6
 libc6-dev
-libc6-i386
 libcaca0
 libcairo-gobject2
 libcairo-script-interpreter2
@@ -676,7 +673,6 @@ libprotoc32t64
 libprotozero-dev
 libproxy1v5
 libpsl5t64
-libpsm-infinipath1
 libpthread-stubs0-dev
 libpulse-dev
 libpulse-mainloop-glib0
@@ -721,7 +717,6 @@ libqt6svg6
 libqt6svgwidgets6
 libqt6test6
 libqt6xml6
-libquadmath0
 libradare2-dev
 libraw1394-11
 librdmacm-dev

@@ -1,0 +1,5 @@
+gcc-multilib
+lib32stdc++6
+libc6-i386
+libpsm-infinipath1
+libquadmath0
