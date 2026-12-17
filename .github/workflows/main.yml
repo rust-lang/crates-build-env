@@ -28,7 +28,6 @@ jobs:
 
   build:
     name: Build images
-    runs-on: ubuntu-latest
     needs: [lint]
 
     # Use the same job to build all Linux-based images
@@ -37,6 +36,16 @@ jobs:
         image:
           - linux
           - linux-micro
+        platform:
+          - linux/amd64
+          - linux/arm64
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-latest
+          - platform: linux/arm64
+            runner: ubuntu-26.04-arm
+
+    runs-on: ${{ matrix.runner }}
 
     steps:
       - name: Checkout the source code
@@ -48,7 +57,7 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && matrix.platform == 'linux/amd64'
 
       - name: Docker meta
         id: meta
@@ -57,11 +66,11 @@ jobs:
           images: ghcr.io/${{ github.repository }}/${{ matrix.image }}
           tags: latest
 
-      - name: Test image with Rustwide
+      - name: Test ${{ matrix.platform }} image with Rustwide
         run: ./test_build.sh "${{ matrix.image }}" test/test-crate
 
       - name: Push tested image
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && matrix.platform == 'linux/amd64'
         env:
           LOCAL_IMAGE: crates-build-env-${{ matrix.image }}:local
           REMOTE_IMAGE: ${{ steps.meta.outputs.tags }}
