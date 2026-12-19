@@ -55,16 +55,28 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository }}/${{ matrix.image }}
-          tags: latest
+          tags: |
+            type=sha,priority=1000
+            type=raw,value=latest
 
       - name: Test image with Rustwide
+        env:
+          IMAGE_LABELS: ${{ steps.meta.outputs.labels }}
         run: ./test_build.sh "${{ matrix.image }}" test/test-crate
+
+      - name: Show labels
+        env:
+          LOCAL_IMAGE: crates-build-env-${{ matrix.image }}:local
+        run: |
+          docker image inspect --format '{{json .Config.Labels}}' "${LOCAL_IMAGE}" | jq .
 
       - name: Push tested image
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         env:
           LOCAL_IMAGE: crates-build-env-${{ matrix.image }}:local
-          REMOTE_IMAGE: ${{ steps.meta.outputs.tags }}
+          REMOTE_IMAGES: ${{ steps.meta.outputs.tags }}
         run: |
-          docker tag "${LOCAL_IMAGE}" "${REMOTE_IMAGE}"
-          docker push "${REMOTE_IMAGE}"
+          while read -r remote_image; do
+            docker tag "${LOCAL_IMAGE}" "${remote_image}"
+            docker push "${remote_image}"
+          done <<< "${REMOTE_IMAGES}"
