@@ -25,7 +25,13 @@ image_dir="$(cd -- "$1" && pwd)"
 crate_dir="$(cd -- "$2" && pwd)"
 image="crates-build-env-$(basename -- "${image_dir}"):local"
 
-docker build --tag "${image}" "${image_dir}"
+# Optional newline-separated key=value image labels (docker/metadata-action output).
+labels=()
+while IFS= read -r label; do
+    [ -n "${label}" ] && labels+=(--label "${label}")
+done <<< "${IMAGE_LABELS:-}"
+
+docker build ${labels[@]+"${labels[@]}"} --tag "${image}" "${image_dir}"
 docker build --tag crates-build-env-test-runner:local "${repo_dir}/test/runner"
 
 docker run --rm \
