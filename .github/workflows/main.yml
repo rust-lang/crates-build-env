@@ -33,7 +33,7 @@ jobs:
     # Use the same job to build all Linux-based images
     strategy:
       matrix:
-        image:
+        image: &images
           - linux
           - linux-micro
         platform:
@@ -82,4 +82,40 @@ jobs:
         run: |
           docker tag "${LOCAL_IMAGE}" "${REMOTE_IMAGE}"
           docker push "${REMOTE_IMAGE}"
+
+  manifest:
+    name: Publish multi-architecture manifests
+    needs: [build]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+
+    strategy:
+      matrix:
+        image: *images
+
+    steps:
+      - name: Authenticate with GitHub Container Registry
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Docker meta
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository }}/${{ matrix.image }}
+          tags: type=sha
+
+      - name: Create and push manifest
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}/${{ matrix.image }}
+          IMAGE_VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          docker buildx imagetools create \
+            --tag "${IMAGE}:${IMAGE_VERSION}" \
+            --tag "${IMAGE}:latest" \
+            "${IMAGE}:${IMAGE_VERSION}-amd64" \
+            "${IMAGE}:${IMAGE_VERSION}-arm64"
 
