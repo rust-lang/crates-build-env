@@ -53,7 +53,10 @@ changes.
 If a crate needs a native library that is missing from the image, add its Ubuntu
 package name to the appropriate alphabetically sorted package list:
 
-- `linux/packages.txt` for the full image
+- `linux/packages.txt` for the full image, for packages that exist both on
+  x86-64 and aarch64 architectures
+- `linux/packages-x86_64.txt` as an add-on to the full image, for the small
+  number of packages that only exist on x86-64
 - `linux-micro/packages.txt` for the minimal image
 
 The package must be available in the **Ubuntu 26.04** repositories. Use the
