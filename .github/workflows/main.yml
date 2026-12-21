@@ -37,15 +37,12 @@ jobs:
           - linux
           - linux-micro
         platform:
-          - linux/amd64
-          - linux/arm64
-        include:
-          - platform: linux/amd64
+          - arch: amd64
             runner: ubuntu-latest
-          - platform: linux/arm64
+          - arch: arm64
             runner: ubuntu-26.04-arm
 
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ matrix.platform.runner }}
 
     steps:
       - name: Checkout the source code
@@ -64,11 +61,9 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository }}/${{ matrix.image }}
-          tags: |
-            type=sha,priority=1000
-            type=raw,value=latest
+          tags: type=sha,suffix=-${{ matrix.platform.arch }}
 
-      - name: Test ${{ matrix.platform }} image with Rustwide
+      - name: Test linux/${{ matrix.platform.arch }} image with Rustwide
         env:
           IMAGE_LABELS: ${{ steps.meta.outputs.labels }}
         run: ./test_build.sh "${{ matrix.image }}" test/test-crate
@@ -83,9 +78,8 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         env:
           LOCAL_IMAGE: crates-build-env-${{ matrix.image }}:local
-          REMOTE_IMAGES: ${{ steps.meta.outputs.tags }}
+          REMOTE_IMAGE: ${{ steps.meta.outputs.tags }}
         run: |
-          while read -r remote_image; do
-            docker tag "${LOCAL_IMAGE}" "${remote_image}"
-            docker push "${remote_image}"
-          done <<< "${REMOTE_IMAGES}"
+          docker tag "${LOCAL_IMAGE}" "${REMOTE_IMAGE}"
+          docker push "${REMOTE_IMAGE}"
+
